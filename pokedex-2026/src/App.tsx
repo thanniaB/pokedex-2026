@@ -1,11 +1,19 @@
 import './App.css';
-import { useState, useEffect } from 'react';
-import { PokemonDisplay } from './components/PokemonDisplay';
+import { useState, useEffect, type ChangeEvent } from 'react';
+import { PokemonDisplay, type Pokemon, type SearchStatus } from './components/PokemonDisplay';
 
 const POKEAPI_URL = 'https://pokeapi.co/api/v2/pokemon/';
 const DEBOUNCE_TIME_MILLISECONDS = 500;
 
-const createPokemon = (responseJson) => {
+// solo los campos de PokeAPI que usamos
+type PokeApiResponse = {
+  name: string;
+  types: { type: { name: string } }[];
+  stats: { stat: { name: string }; base_stat: number }[];
+  sprites: { front_default: string | null };
+};
+
+const createPokemon = (responseJson: PokeApiResponse): Pokemon => {
   const stats = Object.fromEntries(responseJson.stats.map((stat) => [stat.stat.name, stat.base_stat]));
   return {
     name: responseJson.name,
@@ -21,7 +29,7 @@ const createPokemon = (responseJson) => {
 };
 
 // regresa null si el pokemon no existe
-const fetchPokemon = async (searchTerm, signal) => {
+const fetchPokemon = async (searchTerm: string, signal: AbortSignal): Promise<Pokemon | null> => {
   const response = await fetch(`${POKEAPI_URL}${encodeURIComponent(searchTerm)}`, { signal });
   if (response.status === 404) {
     return null;
@@ -35,10 +43,10 @@ const fetchPokemon = async (searchTerm, signal) => {
 function App() {
   // antes del return va lo que es programación como tal, vaya, las funciones y eso
   const [searchText, setSearchText] = useState("");
-  const [pokemon, setPokemon] = useState();
-  const [status, setStatus] = useState("idle");
+  const [pokemon, setPokemon] = useState<Pokemon>();
+  const [status, setStatus] = useState<SearchStatus>("idle");
 
-  const handleSearchboxChange = (event) => {
+  const handleSearchboxChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchText(event.target.value);
   }
 
@@ -63,7 +71,7 @@ function App() {
           setStatus("notFound");
         }
       } catch (error) {
-        if (error.name === "AbortError") {
+        if (error instanceof DOMException && error.name === "AbortError") {
           return;
         }
         console.error(error);

@@ -20,7 +20,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const typeSearch = (text) => {
+const typeSearch = (text: string) => {
   fireEvent.change(screen.getByLabelText(/nombre del pokemon/i), { target: { value: text } });
 };
 
