@@ -1,10 +1,17 @@
 import styles from './PokemonDisplay.module.css';
 
-export const PokemonDisplay = ({ pokemon }) => {
-  if (!pokemon) {
+const STATUS_MESSAGES = {
+  idle: "Nada que mostrar.",
+  loading: "Buscando...",
+  notFound: "No encontré ese pokemon.",
+  error: "Algo salió mal, intenta de nuevo.",
+};
+
+export const PokemonDisplay = ({ pokemon, status }) => {
+  if (status !== "found") {
     return (
-      <div className={styles.error}>
-        Nada que mostrar.
+      <div className={styles.message}>
+        {STATUS_MESSAGES[status]}
       </div>
     );
   }
@@ -13,13 +20,14 @@ export const PokemonDisplay = ({ pokemon }) => {
 
   return (
     <div className={styles.poketable}>
-      <img src={spriteUrl} alt={`${name} sprite`} />
+      {spriteUrl && <img src={spriteUrl} alt={`${name} sprite`} />}
       <div>
         <h2>
           {name}
         </h2>
         <div>{types.join(" ")}</div>
         <table>
+          <tbody>
           <tr>
             <td>HP: </td>
             <td>{hp}</td>
@@ -44,6 +52,7 @@ export const PokemonDisplay = ({ pokemon }) => {
             <td>Speed: </td>
             <td>{speed}</td>
           </tr>
+          </tbody>
         </table>
       </div>
     </div>
